@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나만의 앱 기획 도우미 - PRD 메이커</title>
+  <style>
+    /* ==========================================================================
+       1. 기본 스타일 및 디자인 토큰 (외부 폰트/CDN 없이 시스템 폰트 최적화)
+       ========================================================================== */
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-light: #EEF2FF;
+      --secondary: #0EA5E9;
+      --success: #10B981;
+      --success-light: #D1FAE5;
+      --warning: #F59E0B;
+      --warning-light: #FEF3C7;
+      --danger: #EF4444;
+      --danger-light: #FEE2E2;
+      --bg-body: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --text-main: #1E293B;
+      --text-sub: #64748B;
+      --border: #E2E8F0;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "맑은 고딕", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    /* ==========================================================================
+       2. 레이아웃 및 헤더
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 4px 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    .logo-text h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .logo-text p {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .save-badge {
+      font-size: 0.8rem;
+      color: var(--success);
+      background: var(--success-light);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-reset-top {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-reset-top:hover {
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: #FCA5A5;
+    }
+
+    /* ==========================================================================
+       3. 진행 상태 바 (Progress Bar & Step Indicator)
+       ========================================================================== */
+    .progress-wrapper {
+      background: var(--bg-card);
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .step-badge {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .progress-percent {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 99px;
+      transition: width 0.35s ease;
+      width: 14.28%;
+    }
+
+    .step-dots {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      gap: 4px;
+    }
+
+    .step-dot-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 2px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+
+    .step-dot-btn:hover {
+      background: #F1F5F9;
+    }
+
+    .dot-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      color: var(--text-sub);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .step-dot-btn.active .dot-circle {
+      background: var(--primary);
+      color: white;
+      transform: scale(1.1);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .step-dot-btn.completed .dot-circle {
+      background: var(--success);
+      color: white;
+    }
+
+    .dot-label {
+      font-size: 0.7rem;
+      color: var(--text-sub);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .step-dot-btn.active .dot-label {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .dot-label {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       4. 메인 카드 및 폼 요소
+       ========================================================================== */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #F1F5F9;
+    }
+
+    .step-subtitle {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .question-label {
+      display: block;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .required-mark {
+      color: var(--danger);
+      margin-left: 4px;
+      font-size: 0.9rem;
+    }
+
+    .helper-box {
+      background: #F8FAFC;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    .helper-example {
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 2px;
+      display: block;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      color: var(--text-main);
+      transition: all 0.2s;
+      background: #FFFFFF;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-light);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    /* 선택형 칩(Chip) 버튼 스타일 */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      padding: 10px 16px;
+      border: 2px solid var(--border);
+      background: white;
+      border-radius: 99px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .chip-btn:hover {
+      border-color: #CBD5E1;
+      background: #F8FAFC;
+    }
+
+    .chip-btn.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* 동적 리스트 아이템 (STEP 4 핵심 기능, STEP 5 화면 구성) */
+    .dynamic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .item-card {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      position: relative;
+    }
+
+    .item-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .item-card-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-remove-item {
+      background: white;
+      border: 1px solid #FCA5A5;
+      color: var(--danger);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-remove-item:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .sub-input-row {
+      margin-bottom: 10px;
+    }
+
+    .sub-input-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .add-custom-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-add {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .btn-add:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* 색상 팔레트 선택기 */
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 2px solid var(--border);
+      border-radius: 99px;
+      background: white;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .color-chip.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    /* ==========================================================================
+       5. 네비게이션 버튼 영역
+       ========================================================================== */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      padding: 14px 24px;
+      border-radius: var(--radius-md);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-prev {
+      background: white;
+      color: var(--text-main);
+      border: 2px solid var(--border);
+      flex: 1;
+    }
+
+    .btn-prev:hover:not(:disabled) {
+      background: #F1F5F9;
+    }
+
+    .btn-prev:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-next {
+      background: var(--primary);
+      color: white;
+      flex: 2;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-next:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-complete {
+      background: linear-gradient(135deg, var(--success), #059669);
+      color: white;
+      flex: 2;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-complete:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       6. 최종 결과 화면 스타일
+       ========================================================================== */
+    .result-banner {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .result-banner h2 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .result-banner p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .result-actions-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .btn-action-main {
+      flex: 1;
+      min-width: 160px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-copy-all {
+      background: var(--text-main);
+      color: white;
+    }
+
+    .btn-copy-all:hover {
+      background: #0F172A;
+    }
+
+    .btn-edit-back {
+      background: white;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-edit-back:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-restart {
+      background: white;
+      color: var(--danger);
+      border: 2px solid #FCA5A5;
+    }
+
+    .btn-restart:hover {
+      background: var(--danger-light);
+    }
+
+    .output-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .output-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-prd { color: var(--primary); }
+    .badge-gemini { color: #0284C7; }
+    .badge-lovable { color: #DB2777; }
+
+    .btn-copy-single {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-copy-single:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .output-footer-link {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-external-site {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: white;
+      transition: all 0.2s;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-external-site:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-gemini-go {
+      background: linear-gradient(135deg, #0284C7, #2563EB);
+    }
+
+    .btn-lovable-go {
+      background: linear-gradient(135deg, #DB2777, #9333EA);
+    }
+
+    .output-content {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-main);
+      max-height: 360px;
+      overflow-y: auto;
+      line-height: 1.65;
+    }
+
+    /* ==========================================================================
+       7. 커스텀 알림 토스트 및 모달 (alert, confirm 대체)
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1E293B;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 99px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      z-index: 1000;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .modal-desc {
+      font-size: 0.95rem;
+      color: var(--text-sub);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .modal-missing-list {
+      background: var(--warning-light);
+      color: #92400E;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+    }
+
+    .modal-btn-cancel {
+      background: #F1F5F9;
+      color: var(--text-main);
+    }
+
+    .modal-btn-confirm {
+      background: var(--primary);
+      color: white;
+    }
+
+    .modal-btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 0;
+      color: var(--text-sub);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 상단 헤더 -->
+    <header>
+      <div class="logo-area">
+        <div class="logo-icon">💡</div>
+        <div class="logo-text">
+          <h1>나만의 앱 기획 도우미</h1>
+          <p>AI 바이브 코딩을 위한 7단계 PRD 만들기</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="save-badge" id="saveStatus">✓ 자동 저장됨</span>
+        <button type="button" class="btn-reset-top" onclick="openResetModal()">🗑️ 초기화</button>
+      </div>
+    </header>
+
+    <!-- 진행률 표시 영역 (결과 화면에서는 숨김) -->
+    <section class="progress-wrapper" id="progressSection">
+      <div class="progress-header">
+        <span class="step-badge" id="stepIndicatorText">STEP 1 / 7</span>
+        <span class="progress-percent" id="progressPercentText">14% 완료</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="step-dots" id="stepDotsContainer">
+        <!-- JS로 7개 스텝 버튼 생성 -->
+      </div>
+    </section>
+
+    <!-- 메인 단계별 입력 영역 -->
+    <main id="wizardContainer"></main>
+
+    <!-- 최종 결과물 영역 -->
+    <section id="resultContainer" style="display: none;"></section>
+
+    <footer>
+      🔒 모든 작성 내용은 내 브라우저에만 안전하게 저장되며 외부로 전송되지 않습니다.
+    </footer>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast" id="toastMessage">복사되었습니다!</div>
+
+  <!-- 커스텀 모달 (확인/경고용) -->
+  <div class="modal-backdrop" id="customModal">
+    <div class="modal-box">
+      <h3 class="modal-title" id="modalTitle">알림</h3>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-missing-list" id="modalMissingList" style="display: none;"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 상태 관리 및 초기 데이터 구조
+       ========================================================================== */
+    const STORAGE_KEY = 'student_vibe_prd_v2';
+
+    const STEP_NAMES = [
+      '프로젝트 개요',
+      '제작 목적',
+      '사용자',
+      '핵심 기능',
+      '화면 구성',
+      '디자인',
+      '기술·제약사항'
+    ];
+
+    const DEFAULT_STATE = {
+      currentStep: 1,
+      isCompleted: false,
+      // STEP 1. 프로젝트 개요
+      appName: '',
+      appSummary: '',
+      // STEP 2. 제작 목적
+      appPurpose: '',
+      // STEP 3. 사용자
+      targetUsers: [],
+      customUser: '',
+      // STEP 4. 핵심 기능 [{ id, name, action, reaction }]
+      features: [],
+      // STEP 5. 화면 구성 [{ id, name, elements }]
+      screens: [],
+      // STEP 6. 디자인
+      designMoods: [],
+      customMood: '',
+      designColors: [],
+      customColor: '',
+      characterStyle: '',
+      uiStyle: '',
+      // STEP 7. 기술·제약사항
+      devices: ['모든 기기'],
+      offlineMode: '상관없음',
+      storageMode: '브라우저에 저장',
+      constraints: [
+        '회원가입 없이 사용할 수 있게 해 주세요.',
+        '개인정보를 입력받지 않게 해 주세요.',
+        '별도의 프로그램 설치 없이 실행되게 해 주세요.',
+        'AI API를 사용하지 않게 해 주세요.'
+      ],
+      customConstraint: ''
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return { ...DEFAULT_STATE, ...parsed };
+        }
+      } catch (e) {
+        console.error('불러오기 오류:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const badge = document.getElementById('saveStatus');
+        badge.textContent = '✓ 저장됨';
+        badge.style.opacity = '1';
+      } catch (e) {
+        console.error('저장 오류:', e);
+      }
+    }
+
+    // XSS 방지용 이스케이프 유틸리티
+    function escapeHTML(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 토스트 알림 표시
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2500);
+    }
+
+    /* ==========================================================================
+       2. 진행 상태 바 렌더링
+       ========================================================================== */
+    function renderProgress() {
+      const progressSection = document.getElementById('progressSection');
+      if (appState.isCompleted) {
+        progressSection.style.display = 'none';
+        return;
+      }
+      progressSection.style.display = 'block';
+
+      const step = appState.currentStep;
+      const percent = Math.round((step / 7) * 100);
+
+      document.getElementById('stepIndicatorText').textContent = `STEP ${step} / 7 · ${STEP_NAMES[step - 1]}`;
+      document.getElementById('progressPercentText').textContent = `${percent}% 진행 중`;
+      document.getElementById('progressFill').style.width = `${percent}%`;
+
+      const dotsContainer = document.getElementById('stepDotsContainer');
+      dotsContainer.innerHTML = STEP_NAMES.map((name, idx) => {
+        const stepNum = idx + 1;
+        const isActive = stepNum === step;
+        const isCompleted = isStepFilled(stepNum);
+        let cls = 'step-dot-btn';
+        if (isActive) cls += ' active';
+        else if (isCompleted) cls += ' completed';
+
+        return `
+          <button type="button" class="${cls}" onclick="goToStep(${stepNum})" title="${stepNum}단계: ${name}">
+            <span class="dot-circle">${isCompleted && !isActive ? '✓' : stepNum}</span>
+            <span class="dot-label">${name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 각 단계별 입력 여부 확인 (진행 점 표시용)
+    function isStepFilled(stepNum) {
+      switch (stepNum) {
+        case 1: return appState.appName.trim() !== '' && appState.appSummary.trim() !== '';
+        case 2: return appState.appPurpose.trim() !== '';
+        case 3: return appState.targetUsers.length > 0 || appState.customUser.trim() !== '';
+        case 4: return appState.features.length > 0;
+        case 5: return appState.screens.length > 0;
+        case 6: return appState.designMoods.length > 0 || appState.customMood.trim() !== '' || appState.designColors.length > 0;
+        case 7: return appState.devices.length > 0;
+        default: return false;
+      }
+    }
+
+    /* ==========================================================================
+       3. 단계별 화면 렌더링 (STEP 1 ~ STEP 7)
+       ========================================================================== */
+    function renderWizard() {
+      const wizard = document.getElementById('wizardContainer');
+      const result = document.getElementById('resultContainer');
+
+      renderProgress();
+
+      if (appState.isCompleted) {
+        wizard.style.display = 'none';
+        result.style.display = 'block';
+        renderResultScreen();
+        return;
+      }
+
+      wizard.style.display = 'block';
+      result.style.display = 'none';
+
+      let html = '<div class="card">';
+
+      switch (appState.currentStep) {
+        case 1:
+          html += renderStep1();
+          break;
+        case 2:
+          html += renderStep2();
+          break;
+        case 3:
+          html += renderStep3();
+          break;
+        case 4:
+          html += renderStep4();
+          break;
+        case 5:
+          html += renderStep5();
+          break;
+        case 6:
+          html += renderStep6();
+          break;
+        case 7:
+          html += renderStep7();
+          break;
+      }
+
+      // 하단 이전/다음 네비게이션 버튼
+      html += `
+        <div class="nav-buttons">
+          <button type="button" class="btn btn-prev" onclick="prevStep()" ${appState.currentStep === 1 ? 'disabled' : ''}>
+            ← 이전 단계
+          </button>
+          ${appState.currentStep < 7
+            ? `<button type="button" class="btn btn-next" onclick="nextStep()">다음 단계 →</button>`
+            : `<button type="button" class="btn btn-complete" onclick="tryCompletePRD()">✨ 기획서 완성하기</button>`
+          }
+        </div>
+      `;
+
+      html += '</div>';
+      wizard.innerHTML = html;
+    }
+
+    /* --- STEP 1: 프로젝트 개요 --- */
+    function renderStep1() {
+      return `
+        <div class="step-header">
+          <div class="step-subtitle">🚀 STEP 1 · 무엇을 만들까요?</div>
+          <h2 class="step-title">프로젝트 개요</h2>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label" for="inputAppName">
+            1. 어떤 앱을 만들고 싶나요? (앱 이름)<span class="required-mark">*필수</span>
+          </label>
+          <div class="helper-box">
+            만들고 싶은 앱의 멋진 이름을 지어주세요. 나중에 바꿀 수도 있어요!
+            <span class="helper-example">예시: 수학 대포왕, 우리반 청소 당번 뽑기, 나만의 단어 암기장</span>
+          </div>
+          <input type="text" id="inputAppName" placeholder="앱 이름을 입력하세요"
+            value="${escapeHTML(appState.appName)}"
+            oninput="updateField('appName', this.value)">
+        </div>
+
+        <div class="form-group">
+          <label class="question-label" for="inputAppSummary">
+            2. 이 앱은 어떤 앱인가요? 한 문장으로 소개해 주세요.<span class="required-mark">*필수</span>
+          </label>
+          <div class="helper-box">
+            친구에게 내 앱을 처음 소개한다고 생각하고 핵심 내용을 한 줄로 적어보세요.
+            <span class="helper-example">예시: 대포의 각도와 힘을 조절해 과녁을 맞히는 재미있는 수학 게임이에요.</span>
+          </div>
+          <input type="text" id="inputAppSummary" placeholder="예: ~를 하는 앱이에요."
+            value="${escapeHTML(appState.appSummary)}"
+            oninput="updateField('appSummary', this.value)">
+        </div>
+      `;
+    }
+
+    /* --- STEP 2: 제작 목적 --- */
+    function renderStep2() {
+      return `
+        <div class="step-header">
+          <div class="step-subtitle">🎯 STEP 2 · 왜 만들까요?</div>
+          <h2 class="step-title">제작 목적</h2>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label" for="inputAppPurpose">
+            이 앱을 만들고 싶은 이유는 무엇인가요?<span class="required-mark">*필수</span>
+          </label>
+          <div class="helper-box">
+            평소에 겪었던 어떤 불편함을 해결하고 싶나요? 또는 사람들에게 어떤 즐거움을 주고 싶나요?
+            <span class="helper-example">예시: 지루한 수학 문제를 게임처럼 신나게 풀고 싶어서요. / 급식 메뉴를 매일 찾기 번거로워서 한눈에 보고 싶어요.</span>
+          </div>
+          <textarea id="inputAppPurpose" placeholder="앱을 만드는 이유나 해결하고 싶은 문제를 자유롭게 적어주세요."
+            oninput="updateField('appPurpose', this.value)">${escapeHTML(appState.appPurpose)}</textarea>
+        </div>
+      `;
+    }
+
+    /* --- STEP 3: 사용자 --- */
+    function renderStep3() {
+      const userOptions = ['나 혼자', '친구들', '초등학생', '중학생', '고등학생', '선생님', '가족', '누구나'];
+      return `
+        <div class="step-header">
+          <div class="step-subtitle">🧑‍🤝‍🧑 STEP 3 · 누가 사용할까요?</div>
+          <h2 class="step-title">사용자</h2>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">
+            이 앱을 주로 누가 사용하면 좋을까요? (여러 개 선택 가능)<span class="required-mark">*필수</span>
+          </label>
+          <div class="helper-box">
+            앱을 사용할 사람들을 모두 골라보세요. 아래 버튼에 없다면 직접 입력할 수도 있어요.
+          </div>
+
+          <div class="chip-group">
+            ${userOptions.map(opt => {
+              const selected = appState.targetUsers.includes(opt);
+              return `<button type="button" class="chip-btn ${selected ? 'selected' : ''}"
+                onclick="toggleArrayItem('targetUsers', '${opt}')">
+                ${selected ? '✓ ' : '+ '}${opt}
+              </button>`;
+            }).join('')}
+          </div>
+
+          <label class="sub-label" for="inputCustomUser" style="margin-top: 14px;">직접 입력 (선택 사항)</label>
+          <input type="text" id="inputCustomUser" placeholder="예: 우리 반 친구들, 수능 영단어를 외우는 고등학생"
+            value="${escapeHTML(appState.customUser)}"
+            oninput="updateField('customUser', this.value)">
+        </div>
+      `;
+    }
+
+    /* --- STEP 4: 핵심 기능 --- */
+    function renderStep4() {
+      const featurePresets = [
+        { name: '게임 시작하기', action: '시작 버튼 누르기', reaction: '게임이 시작돼요.' },
+        { name: '점수 확인하기', action: '문제를 맞히거나 미션 성공하기', reaction: '점수가 올라가고 화면에 표시돼요.' },
+        { name: '단계별 도전하기', action: '현재 단계를 클리어하기', reaction: '다음 단계(난이도)로 넘어가요.' },
+        { name: '기록 저장하기', action: '저장 버튼 누르기', reaction: '내 최고 점수나 기록이 저장돼요.' },
+        { name: '결과 공유하기', action: '결과 복사 또는 공유 버튼 누르기', reaction: '친구에게 보여줄 수 있게 결과가 복사돼요.' }
+      ];
+
+      return `
+        <div class="step-header">
+          <div class="step-subtitle">⚙️ STEP 4 · 앱에서 무엇을 할 수 있을까요?</div>
+          <h2 class="step-title">핵심 기능</h2>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">
+            1. 앱에 넣고 싶은 기능을 선택하거나 직접 추가해 보세요.<span class="required-mark">*최소 1개</span>
+          </label>
+          <div class="helper-box">
+            예시 버튼을 누르면 아래에 기능이 자동으로 추가됩니다. 추가된 기능의 내용을 내 앱에 맞게 수정해 보세요!
+            <span class="helper-example">예시: [사용자의 행동] 시작 버튼 누르기 → [앱의 반응] 게임이 시작돼요.</span>
+          </div>
+
+          <div class="chip-group">
+            ${featurePresets.map((preset, idx) => {
+              const exists = appState.features.some(f => f.name === preset.name);
+              return `<button type="button" class="chip-btn ${exists ? 'selected' : ''}"
+                onclick="addPresetFeature(${idx})">
+                ${exists ? '✓ 추가됨: ' : '+ '}${preset.name}
+              </button>`;
+            }).join('')}
+          </div>
+
+          <div class="add-custom-row">
+            <input type="text" id="newFeatureNameInput" placeholder="새로운 기능 이름 입력 (예: 힌트 보기, 타이머 재기)"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomFeature(); }">
+            <button type="button" class="btn-add" onclick="addCustomFeature()">+ 기능 추가</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">
+            2. 추가된 기능별 작동 방식 작성 (${appState.features.length}개)
+          </label>
+          ${appState.features.length === 0
+            ? `<div class="helper-box" style="border-left-color: var(--warning); background: var(--warning-light); color: #92400E;">
+                아직 추가된 기능이 없어요. 위에서 예시 버튼을 누르거나 새 기능을 추가해 주세요!
+              </div>`
+            : `<div class="dynamic-list">
+                ${appState.features.map((feat, index) => `
+                  <div class="item-card">
+                    <div class="item-card-header">
+                      <span class="item-card-title">⚡ 기능 ${index + 1}: ${escapeHTML(feat.name)}</span>
+                      <button type="button" class="btn-remove-item" onclick="removeFeature('${feat.id}')">삭제</button>
+                    </div>
+                    <div class="sub-input-row">
+                      <label class="sub-label">기능 이름</label>
+                      <input type="text" value="${escapeHTML(feat.name)}"
+                        oninput="updateFeatureField('${feat.id}', 'name', this.value)">
+                    </div>
+                    <div class="sub-input-row">
+                      <label class="sub-label">사용자의 행동 (사용자가 무엇을 누르거나 입력하나요?)</label>
+                      <input type="text" placeholder="예: 발사 버튼 누르기"
+                        value="${escapeHTML(feat.action)}"
+                        oninput="updateFeatureField('${feat.id}', 'action', this.value)">
+                    </div>
+                    <div class="sub-input-row">
+                      <label class="sub-label">앱의 반응 (그때 화면에서 어떤 일이 일어나나요?)</label>
+                      <input type="text" placeholder="예: 대포알이 날아가 과녁에 맞는지 확인해요."
+                        value="${escapeHTML(feat.reaction)}"
+                        oninput="updateFeatureField('${feat.id}', 'reaction', this.value)">
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`
+          }
+        </div>
+      `;
+    }
+
+    /* --- STEP 5: 화면 구성 --- */
+    function renderStep5() {
+      const screenPresets = [
+        { name: '첫 화면', elements: '앱 제목, 간단한 설명, 시작 버튼' },
+        { name: '메인 화면', elements: '메뉴 버튼, 내 점수 표시, 단계 선택 버튼' },
+        { name: '게임 화면', elements: '대포, 과녁, 각도 조절 막대, 발사 버튼, 남은 기회' },
+        { name: '결과 화면', elements: '최종 점수, 칭찬 메시지, 다시 하기 버튼' },
+        { name: '설정 화면', elements: '소리 켜기/끄기 버튼, 난이도 선택, 뒤로 가기 버튼' }
+      ];
+
+      return `
+        <div class="step-header">
+          <div class="step-subtitle">📱 STEP 5 · 화면은 어떻게 생겼을까요?</div>
+          <h2 class="step-title">화면 구성</h2>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">
+            1. 앱에 어떤 화면들이 필요한가요?<span class="required-mark">*최소 1개</span>
+          </label>
+          <div class="helper-box">
+            필요한 화면을 선택하거나 직접 추가하세요. <strong>이 단계에서는 화면에 들어갈 버튼이나 글자 등 요소만 적어요!</strong> (색상이나 꾸미기는 다음 단계에서 정해요.)
+            <span class="helper-example">예시: 첫 화면 → 앱 제목, 게임 시작 버튼 / 결과 화면 → 점수, 다시 하기 버튼</span>
+          </div>
+
+          <div class="chip-group">
+            ${screenPresets.map((preset, idx) => {
+              const exists = appState.screens.some(s => s.name === preset.name);
+              return `<button type="button" class="chip-btn ${exists ? 'selected' : ''}"
+                onclick="addPresetScreen(${idx})">
+                ${exists ? '✓ 추가됨: ' : '+ '}${preset.name}
+              </button>`;
+            }).join('')}
+          </div>
+
+          <div class="add-custom-row">
+            <input type="text" id="newScreenNameInput" placeholder="새로운 화면 이름 입력 (예: 도움말 화면, 랭킹 화면)"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomScreen(); }">
+            <button type="button" class="btn-add" onclick="addCustomScreen()">+ 화면 추가</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">
+            2. 각 화면에 들어갈 요소 적기 (${appState.screens.length}개)
+          </label>
+          ${appState.screens.length === 0
+            ? `<div class="helper-box" style="border-left-color: var(--warning); background: var(--warning-light); color: #92400E;">
+                필요한 화면을 위에서 선택하거나 추가해 주세요!
+              </div>`
+            : `<div class="dynamic-list">
+                ${appState.screens.map((scr, index) => `
+                  <div class="item-card">
+                    <div class="item-card-header">
+                      <span class="item-card-title">🖼️ 화면 ${index + 1}: ${escapeHTML(scr.name)}</span>
+                      <button type="button" class="btn-remove-item" onclick="removeScreen('${scr.id}')">삭제</button>
+                    </div>
+                    <div class="sub-input-row">
+                      <label class="sub-label">화면 이름</label>
+                      <input type="text" value="${escapeHTML(scr.name)}"
+                        oninput="updateScreenField('${scr.id}', 'name', this.value)">
+                    </div>
+                    <div class="sub-input-row">
+                      <label class="sub-label">이 화면에 들어갈 내용 (버튼, 그림, 글자 등)</label>
+                      <input type="text" placeholder="예: 앱 제목, 게임 시작 버튼, 최고 점수 표시"
+                        value="${escapeHTML(scr.elements)}"
+                        oninput="updateScreenField('${scr.id}', 'elements', this.value)">
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`
+          }
+        </div>
+      `;
+    }
+
+    /* --- STEP 6: 디자인 --- */
+    function renderStep6() {
+      const moodOptions = [
+        '귀엽고 아기자기하게',
+        '밝고 화려하게',
+        '깔끔하고 심플하게',
+        '게임처럼 역동적으로',
+        '세련되고 전문적으로'
+      ];
+
+      const colorOptions = [
+        { name: '파란색 (시원한 하늘색)', hex: '#3B82F6' },
+        { name: '초록색 (편안한 연두색)', hex: '#10B981' },
+        { name: '노란색 (밝은 개나리색)', hex: '#F59E0B' },
+        { name: '분홍색 (사랑스러운 핑크)', hex: '#EC4899' },
+        { name: '보라색 (신비로운 바이올렛)', hex: '#8B5CF6' },
+        { name: '검정/회색 (멋진 다크모드)', hex: '#334155' }
+      ];
+
+      return `
+        <div class="step-header">
+          <div class="step-subtitle">🎨 STEP 6 · 어떤 느낌으로 만들까요?</div>
+          <h2 class="step-title">디자인</h2>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">1. 앱을 어떤 느낌(분위기)으로 꾸미고 싶나요? (여러 개 선택 가능)</label>
+          <div class="chip-group">
+            ${moodOptions.map(mood => {
+              const selected = appState.designMoods.includes(mood);
+              return `<button type="button" class="chip-btn ${selected ? 'selected' : ''}"
+                onclick="toggleArrayItem('designMoods', '${mood}')">
+                ${selected ? '✓ ' : '+ '}${mood}
+              </button>`;
+            }).join('')}
+          </div>
+          <input type="text" placeholder="원하는 다른 분위기가 있다면 직접 적어주세요 (예: 우주 배경처럼 신비롭게)"
+            value="${escapeHTML(appState.customMood)}"
+            oninput="updateField('customMood', this.value)">
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">2. 어떤 색상을 주로 사용하고 싶나요?</label>
+          <div class="color-palette">
+            ${colorOptions.map(c => {
+              const selected = appState.designColors.includes(c.name);
+              return `<button type="button" class="color-chip ${selected ? 'selected' : ''}"
+                onclick="toggleArrayItem('designColors', '${c.name}')">
+                <span class="color-dot" style="background:${c.hex};"></span>
+                ${c.name}
+              </button>`;
+            }).join('')}
+          </div>
+          <input type="text" placeholder="직접 원하는 색상 조합을 적어주세요 (예: 흰색 바탕에 주황색 포인트)"
+            value="${escapeHTML(appState.customColor)}"
+            oninput="updateField('customColor', this.value)">
+        </div>
+
+        <div class="form-group">
+          <label class="question-label" for="inputCharacterStyle">3. 그림이나 캐릭터는 어떤 스타일이면 좋을까요?</label>
+          <div class="helper-box">
+            <span class="helper-example">예시: 귀여운 동물 캐릭터가 안내해 주면 좋겠어요. / 복잡한 그림 대신 깔끔한 아이콘만 쓰면 좋겠어요.</span>
+          </div>
+          <input type="text" id="inputCharacterStyle" placeholder="그림, 아이콘, 캐릭터 스타일을 자유롭게 적어주세요"
+            value="${escapeHTML(appState.characterStyle)}"
+            oninput="updateField('characterStyle', this.value)">
+        </div>
+
+        <div class="form-group">
+          <label class="question-label" for="inputUiStyle">4. 버튼과 글자는 어떤 느낌이면 좋을까요?</label>
+          <div class="helper-box">
+            <span class="helper-example">예시: 모서리가 둥글둥글하고 누르기 쉽게 큰 버튼이면 좋겠어요. / 글씨가 크고 읽기 편했으면 좋겠어요.</span>
+          </div>
+          <input type="text" id="inputUiStyle" placeholder="버튼 모양이나 글자 크기에 대한 생각을 적어주세요"
+            value="${escapeHTML(appState.uiStyle)}"
+            oninput="updateField('uiStyle', this.value)">
+        </div>
+      `;
+    }
+
+    /* --- STEP 7: 기술·제약사항 --- */
+    function renderStep7() {
+      const deviceOptions = ['컴퓨터', '태블릿', '스마트폰', '모든 기기'];
+      const offlineOptions = ['인터넷 없이 사용', '인터넷 연결 필요', '상관없음'];
+      const storageOptions = ['저장하지 않음', '브라우저에 저장', '다시 접속해도 기록 유지'];
+      const constraintPresets = [
+        '회원가입 없이 사용할 수 있게 해 주세요.',
+        '개인정보를 입력받지 않게 해 주세요.',
+        '별도의 프로그램 설치 없이 실행되게 해 주세요.',
+        'AI API를 사용하지 않게 해 주세요.',
+        '모바일에서도 잘 작동하게 해 주세요.'
+      ];
+
+      return `
+        <div class="step-header">
+          <div class="step-subtitle">🛠️ STEP 7 · 어떤 조건으로 만들까요?</div>
+          <h2 class="step-title">기술·제약사항</h2>
+        </div>
+
+        <div class="helper-box" style="margin-bottom: 20px;">
+          💡 어려운 기술 용어를 몰라도 괜찮아요! 학생들에게 가장 안전하고 편리한 기본값이 미리 선택되어 있으니, 필요한 부분만 바꿔보세요.
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">1. 어떤 기기에서 사용하고 싶나요? (복수 선택 가능)</label>
+          <div class="chip-group">
+            ${deviceOptions.map(dev => {
+              const selected = appState.devices.includes(dev);
+              return `<button type="button" class="chip-btn ${selected ? 'selected' : ''}"
+                onclick="toggleDevice('${dev}')">
+                ${selected ? '✓ ' : ''}${dev}
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">2. 인터넷 없이도 사용할 수 있어야 하나요?</label>
+          <div class="chip-group">
+            ${offlineOptions.map(opt => {
+              const selected = appState.offlineMode === opt;
+              return `<button type="button" class="chip-btn ${selected ? 'selected' : ''}"
+                onclick="updateFieldAndRender('offlineMode', '${opt}')">
+                ${selected ? '● ' : '○ '}${opt}
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">3. 데이터나 기록을 저장해야 하나요?</label>
+          <div class="chip-group">
+            ${storageOptions.map(opt => {
+              const selected = appState.storageMode === opt;
+              return `<button type="button" class="chip-btn ${selected ? 'selected' : ''}"
+                onclick="updateFieldAndRender('storageMode', '${opt}')">
+                ${selected ? '● ' : '○ '}${opt}
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">4. 앱을 만들 때 꼭 지켜야 할 조건이 있나요?</label>
+          <div class="chip-group">
+            ${constraintPresets.map(con => {
+              const selected = appState.constraints.includes(con);
+              return `<button type="button" class="chip-btn ${selected ? 'selected' : ''}"
+                onclick="toggleArrayItem('constraints', '${con}')">
+                ${selected ? '✓ ' : '+ '}${con}
+              </button>`;
+            }).join('')}
+          </div>
+          <input type="text" placeholder="추가로 꼭 지켜야 할 조건이 있다면 적어주세요"
+            value="${escapeHTML(appState.customConstraint)}"
+            oninput="updateField('customConstraint', this.value)">
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       4. 데이터 업데이트 및 동적 리스트 제어 함수
+       ========================================================================== */
+    function updateField(key, value) {
+      appState[key] = value;
+      saveState();
+      renderProgress();
+    }
+
+    function updateFieldAndRender(key, value) {
+      appState[key] = value;
+      saveState();
+      renderWizard();
+    }
+
+    function toggleArrayItem(key, item) {
+      const idx = appState[key].indexOf(item);
+      if (idx > -1) {
+        appState[key].splice(idx, 1);
+      } else {
+        appState[key].push(item);
+      }
+      saveState();
+      renderWizard();
+    }
+
+    function toggleDevice(dev) {
+      if (dev === '모든 기기') {
+        appState.devices = ['모든 기기'];
+      } else {
+        appState.devices = appState.devices.filter(d => d !== '모든 기기');
+        const idx = appState.devices.indexOf(dev);
+        if (idx > -1) {
+          appState.devices.splice(idx, 1);
+        } else {
+          appState.devices.push(dev);
+        }
+        if (appState.devices.length === 0) {
+          appState.devices = ['모든 기기'];
+        }
+      }
+      saveState();
+      renderWizard();
+    }
+
+    // STEP 4 기능 제어
+    function addPresetFeature(presetIndex) {
+      const presets = [
+        { name: '게임 시작하기', action: '시작 버튼 누르기', reaction: '게임이 시작돼요.' },
+        { name: '점수 확인하기', action: '문제를 맞히거나 미션 성공하기', reaction: '점수가 올라가고 화면에 표시돼요.' },
+        { name: '단계별 도전하기', action: '현재 단계를 클리어하기', reaction: '다음 단계(난이도)로 넘어가요.' },
+        { name: '기록 저장하기', action: '저장 버튼 누르기', reaction: '내 최고 점수나 기록이 저장돼요.' },
+        { name: '결과 공유하기', action: '결과 복사 또는 공유 버튼 누르기', reaction: '친구에게 보여줄 수 있게 결과가 복사돼요.' }
+      ];
+      const target = presets[presetIndex];
+      const existingIdx = appState.features.findIndex(f => f.name === target.name);
+
+      if (existingIdx > -1) {
+        appState.features.splice(existingIdx, 1);
+      } else {
+        appState.features.push({
+          id: 'feat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+          name: target.name,
+          action: target.action,
+          reaction: target.reaction
+        });
+      }
+      saveState();
+      renderWizard();
+    }
+
+    function addCustomFeature() {
+      const input = document.getElementById('newFeatureNameInput');
+      const name = input.value.trim();
+      if (!name) {
+        showToast('추가할 기능 이름을 입력해 주세요!');
+        input.focus();
+        return;
+      }
+      appState.features.push({
+        id: 'feat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+        name: name,
+        action: '',
+        reaction: ''
+      });
+      saveState();
+      renderWizard();
+      showToast(`'${name}' 기능이 추가되었어요!`);
+    }
+
+    function updateFeatureField(id, field, value) {
+      const feat = appState.features.find(f => f.id === id);
+      if (feat) {
+        feat[field] = value;
+        saveState();
+      }
+    }
+
+    function removeFeature(id) {
+      appState.features = appState.features.filter(f => f.id !== id);
+      saveState();
+      renderWizard();
+    }
+
+    // STEP 5 화면 제어
+    function addPresetScreen(presetIndex) {
+      const presets = [
+        { name: '첫 화면', elements: '앱 제목, 간단한 설명, 시작 버튼' },
+        { name: '메인 화면', elements: '메뉴 버튼, 내 점수 표시, 단계 선택 버튼' },
+        { name: '게임 화면', elements: '대포, 과녁, 각도 조절 막대, 발사 버튼, 남은 기회' },
+        { name: '결과 화면', elements: '최종 점수, 칭찬 메시지, 다시 하기 버튼' },
+        { name: '설정 화면', elements: '소리 켜기/끄기 버튼, 난이도 선택, 뒤로 가기 버튼' }
+      ];
+      const target = presets[presetIndex];
+      const existingIdx = appState.screens.findIndex(s => s.name === target.name);
+
+      if (existingIdx > -1) {
+        appState.screens.splice(existingIdx, 1);
+      } else {
+        appState.screens.push({
+          id: 'scr_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+          name: target.name,
+          elements: target.elements
+        });
+      }
+      saveState();
+      renderWizard();
+    }
+
+    function addCustomScreen() {
+      const input = document.getElementById('newScreenNameInput');
+      const name = input.value.trim();
+      if (!name) {
+        showToast('추가할 화면 이름을 입력해 주세요!');
+        input.focus();
+        return;
+      }
+      appState.screens.push({
+        id: 'scr_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+        name: name,
+        elements: ''
+      });
+      saveState();
+      renderWizard();
+      showToast(`'${name}'이(가) 추가되었어요!`);
+    }
+
+    function updateScreenField(id, field, value) {
+      const scr = appState.screens.find(s => s.id === id);
+      if (scr) {
+        scr[field] = value;
+        saveState();
+      }
+    }
+
+    function removeScreen(id) {
+      appState.screens = appState.screens.filter(s => s.id !== id);
+      saveState();
+      renderWizard();
+    }
+
+    /* ==========================================================================
+       5. 단계 이동 및 필수 항목 검증
+       ========================================================================== */
+    function goToStep(stepNum) {
+      if (stepNum < 1 || stepNum > 7) return;
+      appState.currentStep = stepNum;
+      appState.isCompleted = false;
+      saveState();
+      renderWizard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevStep() {
+      if (appState.currentStep > 1) {
+        goToStep(appState.currentStep - 1);
+      }
+    }
+
+    function nextStep() {
+      if (appState.currentStep < 7) {
+        goToStep(appState.currentStep + 1);
+      }
+    }
+
+    // 최종 결과 생성 전 필수 항목 확인
+    function tryCompletePRD() {
+      const missing = [];
+      if (!appState.appName.trim()) missing.push('STEP 1: 앱 이름');
+      if (!appState.appSummary.trim()) missing.push('STEP 1: 앱 한 문장 소개');
+      if (!appState.appPurpose.trim()) missing.push('STEP 2: 제작 목적');
+      if (appState.targetUsers.length === 0 && !appState.customUser.trim()) {
+        missing.push('STEP 3: 주요 사용자');
+      }
+      if (appState.features.length === 0) {
+        missing.push('STEP 4: 핵심 기능 (최소 1개 이상)');
+      }
+      if (appState.screens.length === 0) {
+        missing.push('STEP 5: 화면 구성 (최소 1개 이상)');
+      }
+
+      if (missing.length > 0) {
+        openValidationModal(missing);
+        return;
+      }
+
+      completePRD();
+    }
+
+    function completePRD() {
+      appState.isCompleted = true;
+      saveState();
+      renderWizard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ==========================================================================
+       6. 최종 결과물 3종 생성 로직 (PRD 보고서, Gemini 프롬프트, Lovable 프롬프트)
+       ========================================================================== */
+    function getFormattedData() {
+      const appName = appState.appName.trim() || '(미입력 앱 이름)';
+      const appSummary = appState.appSummary.trim() || '(미입력 소개)';
+      const appPurpose = appState.appPurpose.trim() || '(미입력 제작 목적)';
+
+      const usersList = [...appState.targetUsers];
+      if (appState.customUser.trim()) usersList.push(appState.customUser.trim());
+      const usersText = usersList.length > 0 ? usersList.join(', ') : '누구나';
+
+      const featuresList = appState.features.length > 0
+        ? appState.features
+        : [{ name: '기본 기능', action: '버튼 클릭', reaction: '기능 실행' }];
+
+      const screensList = appState.screens.length > 0
+        ? appState.screens
+        : [{ name: '메인 화면', elements: '앱 제목, 시작 버튼' }];
+
+      const moodsList = [...appState.designMoods];
+      if (appState.customMood.trim()) moodsList.push(appState.customMood.trim());
+      const moodsText = moodsList.length > 0 ? moodsList.join(', ') : '깔끔하고 친근한 분위기';
+
+      const colorsList = [...appState.designColors];
+      if (appState.customColor.trim()) colorsList.push(appState.customColor.trim());
+      const colorsText = colorsList.length > 0 ? colorsList.join(', ') : '밝고 보기 편한 색상';
+
+      const charStyle = appState.characterStyle.trim() || '직관적이고 깔끔한 아이콘 활용';
+      const uiStyle = appState.uiStyle.trim() || '둥근 모서리의 누르기 쉬운 버튼과 읽기 편한 큰 글씨';
+
+      const devicesText = appState.devices.length > 0 ? appState.devices.join(', ') : '모든 기기';
+      const offlineText = appState.offlineMode || '상관없음';
+      const storageText = appState.storageMode || '브라우저에 저장';
+
+      const constraintsList = [...appState.constraints];
+      if (appState.customConstraint.trim()) constraintsList.push(appState.customConstraint.trim());
+
+      return {
+        appName,
+        appSummary,
+        appPurpose,
+        usersText,
+        featuresList,
+        screensList,
+        moodsText,
+        colorsText,
+        charStyle,
+        uiStyle,
+        devicesText,
+        offlineText,
+        storageText,
+        constraintsList
+      };
+    }
+
+    // ① PRD 보고서 생성
+    function generatePRDReport() {
+      const d = getFormattedData();
+
+      const featuresText = d.featuresList.map((f, i) =>
+        `  ${i + 1}) ${f.name}\n     - 사용자의 행동: ${f.action || '(미입력)'}\n     - 앱의 반응: ${f.reaction || '(미입력)'}`
+      ).join('\n');
+
+      const screensText = d.screensList.map((s, i) =>
+        `  ${i + 1}) ${s.name}: ${s.elements || '(미입력)'}`
+      ).join('\n');
+
+      const constraintsText = d.constraintsList.length > 0
+        ? d.constraintsList.map(c => `  - ${c}`).join('\n')
+        : '  - 별도 제약사항 없음';
+
+      return `[제품 요구사항 정의서 (PRD)]
+
+1. 프로젝트 개요
+- 앱 이름: ${d.appName}
+- 한 문장 소개: ${d.appSummary}
+
+2. 제작 목적
+- ${d.appPurpose}
+
+3. 사용자
+- 주요 사용자: ${d.usersText}
+
+4. 핵심 기능
+${featuresText}
+
+5. 화면 구성
+${screensText}
+
+6. 디자인
+- 전체 분위기: ${d.moodsText}
+- 주요 색상: ${d.colorsText}
+- 그림 및 캐릭터 스타일: ${d.charStyle}
+- 버튼 및 글자 느낌: ${d.uiStyle}
+
+7. 기술·제약사항
+- 사용 기기: ${d.devicesText}
+- 인터넷 연결 여부: ${d.offlineText}
+- 데이터 저장 방식: ${d.storageText}
+- 필수 준수 조건:
+${constraintsText}`;
+    }
+
+    // ② Gemini 앱 제작 프롬프트 생성
+    function generateGeminiPrompt() {
+      const d = getFormattedData();
+
+      const featuresText = d.featuresList.map((f, i) =>
+        `${i + 1}. [${f.name}]\n   - 사용자의 행동: ${f.action || '버튼 클릭 또는 입력'}\n   - 앱의 반응: ${f.reaction || '해당 기능 동작'}`
+      ).join('\n');
+
+      const screensText = d.screensList.map((s, i) =>
+        `${i + 1}. ${s.name}: ${s.elements || '기본 UI 요소'}`
+      ).join('\n');
+
+      const constraintsText = d.constraintsList.map(c => `- ${c}`).join('\n');
+
+      return `당신은 웹 애플리케이션 개발 전문가입니다. 아래 기획서(PRD)를 바탕으로 초등학생·중학생·고등학생도 쉽게 사용할 수 있는 완성된 웹앱을 만들어 주세요.
+
+[1. 앱 개요 및 제작 목적]
+- 앱 이름: ${d.appName}
+- 소개: ${d.appSummary}
+- 제작 목적: ${d.appPurpose}
+- 주요 사용자: ${d.usersText}
+
+[2. 반드시 구현할 핵심 기능 및 작동 방식]
+${featuresText}
+
+[3. 화면별 구성 요소]
+${screensText}
+
+[4. 디자인 요구사항]
+- 분위기: ${d.moodsText}
+- 색상 테마: ${d.colorsText}
+- 그림/캐릭터 스타일: ${d.charStyle}
+- 버튼 및 글자 스타일: ${d.uiStyle}
+
+[5. 기술적 조건 및 제약사항]
+- 지원 기기: ${d.devicesText} (화면 크기에 맞춰 자동으로 조절되는 반응형 웹으로 제작)
+- 네트워크 조건: ${d.offlineText}
+- 데이터 저장 방식: ${d.storageText} (필요 시 브라우저 localStorage 활용)
+${constraintsText}
+
+[6. 개발 지시사항]
+- 모든 화면 전환과 버튼, 핵심 기능이 실제로 100% 작동하도록 구현해 주세요.
+- 임시 버튼이나 미완성 기능 없이 바로 실행 가능한 상태로 만들어 주세요.
+- HTML, CSS, JavaScript가 모두 포함된 단일 HTML 파일(index.html) 형태로 오류가 없는 완성된 전체 코드를 제공해 주세요.`;
+    }
+
+    // ③ Lovable 앱 제작 프롬프트 생성
+    function generateLovablePrompt() {
+      const d = getFormattedData();
+
+      const screensText = d.screensList.map((s, i) =>
+        `- ${s.name}: ${s.elements || '기본 UI 컴포넌트'}`
+      ).join('\n');
+
+      const featuresText = d.featuresList.map((f, i) =>
+        `- ${f.name}: 사용자가 [${f.action || '상호작용'}]하면 앱이 [${f.reaction || '반응'}]하도록 상태(State)와 이벤트 핸들러를 구현해 주세요.`
+      ).join('\n');
+
+      const constraintsText = d.constraintsList.map(c => `- ${c}`).join('\n');
+
+      return `다음 요구사항에 맞춰 직관적이고 완성도 높은 인터랙티브 웹 애플리케이션을 구축해 주세요.
+
+# 프로젝트 개요
+- 앱 이름: ${d.appName}
+- 핵심 컨셉: ${d.appSummary}
+- 개발 목적: ${d.appPurpose}
+- 타겟 사용자: ${d.usersText}
+
+# 화면별 UI 구성 및 주요 컴포넌트
+아래 화면 흐름과 각 화면의 UI 요소를 명확하게 배치해 주세요:
+${screensText}
+
+# 버튼 동작 및 핵심 기능 작동 방식
+모든 버튼과 사용자 상호작용이 실제로 동작하도록 구현해 주세요:
+${featuresText}
+
+# 디자인 스타일 및 반응형 구성
+- 전체 무드: ${d.moodsText}
+- 컬러 팔레트: ${d.colorsText}
+- 그래픽/아이콘: ${d.charStyle} (외부 이미지 깨짐이 없도록 깔끔한 아이콘이나 SVG/이모지 활용)
+- 타이포그래피 & UI 디테일: ${d.uiStyle}
+- 반응형 레이아웃: ${d.devicesText} 환경에서 레이아웃이 깨지지 않도록 모바일·태블릿·데스크톱 반응형으로 설계해 주세요.
+
+# 데이터 저장 및 기술적 제약사항
+- 인터넷 환경: ${d.offlineText}
+- 상태 및 기록 저장: ${d.storageText}
+${constraintsText}
+- 별도의 로그인이나 백엔드 서버 없이 프론트엔드만으로 즉시 실행되고 모든 기능이 정상 작동하도록 완성해 주세요.`;
+    }
+
+    /* ==========================================================================
+       7. 최종 결과 화면 렌더링 및 클립보드 복사
+       ========================================================================== */
+    function renderResultScreen() {
+      const container = document.getElementById('resultContainer');
+      const prdText = generatePRDReport();
+      const geminiText = generateGeminiPrompt();
+      const lovableText = generateLovablePrompt();
+
+      container.innerHTML = `
+        <div class="result-banner">
+          <h2>🎉 와! 나만의 앱 기획서가 완성되었어요!</h2>
+          <p>아래 프롬프트를 복사해서 Gemini나 Lovable에 붙여넣으면 바로 앱을 만들 수 있어요.</p>
+        </div>
+
+        <div class="result-actions-top">
+          <button type="button" class="btn-action-main btn-copy-all" onclick="copyResult('all')">
+            📋 전체 결과 한 번에 복사하기
+          </button>
+          <button type="button" class="btn-action-main btn-edit-back" onclick="goToStep(1)">
+            ✏️ 내용 수정하러 가기
+          </button>
+          <button type="button" class="btn-action-main btn-restart" onclick="openResetModal()">
+            🔄 처음부터 다시 작성하기
+          </button>
+        </div>
+
+        <!-- ① PRD 보고서 -->
+        <div class="output-card">
+          <div class="output-header">
+            <h3 class="output-title badge-prd">📄 ① PRD 보고서 (제품 요구사항 정의서)</h3>
+            <button type="button" class="btn-copy-single" onclick="copyResult('prd')">
+              📋 PRD 보고서 복사하기
+            </button>
+          </div>
+          <pre class="output-content" id="outputPrd">${escapeHTML(prdText)}</pre>
+        </div>
+
+        <!-- ② Gemini 프롬프트 -->
+        <div class="output-card">
+          <div class="output-header">
+            <h3 class="output-title badge-gemini">✨ ② Gemini 앱 제작 프롬프트</h3>
+            <button type="button" class="btn-copy-single" onclick="copyResult('gemini')">
+              📋 Gemini 프롬프트 복사하기
+            </button>
+          </div>
+          <pre class="output-content" id="outputGemini">${escapeHTML(geminiText)}</pre>
+          <div class="output-footer-link">
+            <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer" class="btn-external-site btn-gemini-go">
+              🚀 Gemini로 이동하기 ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- ③ Lovable 프롬프트 -->
+        <div class="output-card">
+          <div class="output-header">
+            <h3 class="output-title badge-lovable">💖 ③ Lovable 앱 제작 프롬프트</h3>
+            <button type="button" class="btn-copy-single" onclick="copyResult('lovable')">
+              📋 Lovable 프롬프트 복사하기
+            </button>
+          </div>
+          <pre class="output-content" id="outputLovable">${escapeHTML(lovableText)}</pre>
+          <div class="output-footer-link">
+            <a href="https://lovable.dev" target="_blank" rel="noopener noreferrer" class="btn-external-site btn-lovable-go">
+              🚀 Lovable 사이트로 바로 가기 ↗
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyResult(type) {
+      let textToCopy = '';
+      let label = '';
+
+      if (type === 'prd') {
+        textToCopy = generatePRDReport();
+        label = 'PRD 보고서가';
+      } else if (type === 'gemini') {
+        textToCopy = generateGeminiPrompt();
+        label = 'Gemini 프롬프트가';
+      } else if (type === 'lovable') {
+        textToCopy = generateLovablePrompt();
+        label = 'Lovable 프롬프트가';
+      } else if (type === 'all') {
+        textToCopy = [
+          '========================================',
+          generatePRDReport(),
+          '\n========================================\n[Gemini 앱 제작 프롬프트]\n',
+          generateGeminiPrompt(),
+          '\n========================================\n[Lovable 앱 제작 프롬프트]\n',
+          generateLovablePrompt()
+        ].join('\n');
+        label = '전체 결과물이';
+      }
+
+      copyTextToClipboard(textToCopy, `✅ ${label} 클립보드에 복사되었어요!`);
+    }
+
+    // iframe 및 구형 브라우저에서도 안전하게 작동하는 클립보드 복사 함수
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+          showToast(successMsg);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+        }
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+        } else {
+          showToast('복사에 실패했습니다. 직접 드래그해서 복사해 주세요.');
+        }
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    /* ==========================================================================
+       8. 커스텀 모달 제어 (필수 항목 누락 안내 & 초기화 확인)
+       ========================================================================== */
+    function openValidationModal(missingItems) {
+      const modal = document.getElementById('customModal');
+      document.getElementById('modalTitle').textContent = '잠깐! 아직 비어 있는 중요 항목이 있어요';
+      document.getElementById('modalDesc').textContent = '완성도 높은 앱 기획서를 만들기 위해 아래 내용을 먼저 채워볼까요?';
+
+      const listEl = document.getElementById('modalMissingList');
+      listEl.style.display = 'block';
+      listEl.innerHTML = missingItems.map(item => `• ${escapeHTML(item)}`).join('<br>');
+
+      const actionsEl = document.getElementById('modalActions');
+      actionsEl.innerHTML = `
+        <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal(); completePRD();">
+          그냥 결과 보기
+        </button>
+        <button type="button" class="modal-btn modal-btn-confirm" onclick="goToFirstMissing()">
+          채우러 가기
+        </button>
+      `;
+
+      modal.classList.add('open');
+    }
+
+    function goToFirstMissing() {
+      closeModal();
+      if (!appState.appName.trim() || !appState.appSummary.trim()) return goToStep(1);
+      if (!appState.appPurpose.trim()) return goToStep(2);
+      if (appState.targetUsers.length === 0 && !appState.customUser.trim()) return goToStep(3);
+      if (appState.features.length === 0) return goToStep(4);
+      if (appState.screens.length === 0) return goToStep(5);
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('customModal');
+      document.getElementById('modalTitle').textContent = '정말 처음부터 다시 작성할까요?';
+      document.getElementById('modalDesc').textContent = '지금까지 작성하고 저장된 모든 기획 내용이 깨끗하게 삭제됩니다. 삭제된 내용은 되돌릴 수 없어요.';
+      document.getElementById('modalMissingList').style.display = 'none';
+
+      const actionsEl = document.getElementById('modalActions');
+      actionsEl.innerHTML = `
+        <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal()">취소</button>
+        <button type="button" class="modal-btn modal-btn-danger" onclick="executeReset()">모두 삭제하고 초기화</button>
+      `;
+
+      modal.classList.add('open');
+    }
+
+    function executeReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      closeModal();
+      renderWizard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('모든 내용이 초기화되었어요!');
+    }
+
+    function closeModal() {
+      document.getElementById('customModal').classList.remove('open');
+    }
+
+    // 초기 렌더링 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      renderWizard();
+    });
+  </script>
+</body>
+</html>
